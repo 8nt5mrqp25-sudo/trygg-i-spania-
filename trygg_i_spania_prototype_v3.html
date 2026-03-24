@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Trygg i Spania – Prototype v3</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#fff; --text:#172033; --muted:#627089; --line:#dde5f0;
+    --blue:#1d4ed8; --blue2:#eaf1ff; --red:#d92d20; --green:#0f9d58; --amber:#c2410c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 28px rgba(16,24,40,.06)}
+  h1{font-size:30px;margin:0 0 6px}
+  h2{font-size:22px;margin:0 0 12px}
+  h3{font-size:18px;margin:0 0 10px}
+  p{margin:6px 0;line-height:1.45}
+  .muted{color:var(--muted)}
+  .small{font-size:14px}
+  .grid{display:grid;gap:10px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  button,.btn{
+    width:100%;border:none;border-radius:15px;padding:16px 14px;font-size:18px;font-weight:700;cursor:pointer;
+    display:block;text-decoration:none;text-align:center;
+  }
+  .primary{background:var(--blue);color:#fff}
+  .secondary{background:var(--blue2);color:var(--blue);border:1px solid #c9d7ff}
+  .danger{background:var(--red);color:#fff}
+  .ok{background:var(--green);color:#fff}
+  .ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+  .amber{background:#fff7ed;color:var(--amber);border:1px solid #fed7aa}
+  input,select,textarea{
+    width:100%;padding:13px 14px;font-size:17px;border-radius:13px;border:1px solid var(--line);background:#fff
+  }
+  textarea{min-height:160px;resize:vertical}
+  label{display:block;font-weight:700;margin:12px 0 8px}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chip{
+    border:1px solid var(--line);border-radius:13px;padding:13px;text-align:center;background:#fff;font-weight:700;cursor:pointer;user-select:none
+  }
+  .chip.active{background:var(--blue2);color:var(--blue);border-color:#aac2ff}
+  .chip input{display:none}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .sticky{
+    position:sticky;bottom:8px;z-index:2
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="small muted">Mobil prototype v3</div>
+    <h1>Trygg i Spania</h1>
+    <p class="muted">Norsk grensesnitt som lager spansk nødmelding for 112.</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Nødtype</h2>
+    <div class="grid">
+      <button class="secondary" onclick="chooseEvent('fall')">1) Fall</button>
+      <button class="secondary" onclick="chooseEvent('besvimelse')">2) Besvimelse</button>
+      <button class="secondary" onclick="chooseEvent('bryst')">3) Brystsmerter</button>
+      <button class="secondary" onclick="chooseEvent('pust')">4) Pustevansker</button>
+      <button class="secondary" onclick="chooseEvent('slag')">5) Mulig slag</button>
+      <button class="secondary" onclick="chooseEvent('forvirring')">6) Forvirring</button>
+    </div>
+    <p id="currentEventLabel" class="small muted" style="margin-top:10px">Valgt: Fall</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Profil</h2>
+    <div class="grid g2">
+      <div>
+        <label>Navn</label>
+        <input id="name" placeholder="F.eks. Åge" />
+      </div>
+      <div>
+        <label>Telefon kontaktperson</label>
+        <input id="contactPhone" placeholder="+47..." />
+      </div>
+    </div>
+    <div class="grid g3">
+      <div>
+        <label>Alder</label>
+        <input id="age" type="number" value="72" />
+      </div>
+      <div>
+        <label>Vekt</label>
+        <input id="weight" type="number" value="80" />
+      </div>
+      <div>
+        <label>Kjønn</label>
+        <select id="gender">
+          <option value="mann">Mann</option>
+          <option value="kvinne">Kvinne</option>
+        </select>
+      </div>
+    </div>
+    <label>Sykdommer / allergier / medisiner</label>
+    <input id="medical" placeholder="F.eks. MS, ingen allergier, blodfortynnende" />
+    <label>Hjemmeadresse i Spania</label>
+    <input id="homeAddress" placeholder="F.eks. Calle ..." />
+    <div class="grid g2" style="margin-top:12px">
+      <button class="ghost" onclick="saveProfile()">Lagre profil</button>
+      <button class="ghost" onclick="loadProfile(true)">Hent lagret profil</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Tilstand</h2>
+    <label>Bevissthet</label>
+    <div class="chips">
+      <label class="chip active" id="cons_yes"><input type="radio" name="cons" value="ja" checked onchange="updateChips()">Våken</label>
+      <label class="chip" id="cons_no"><input type="radio" name="cons" value="nei" onchange="updateChips()">Ikke våken</label>
+    </div>
+
+    <label>Pust</label>
+    <div class="chips">
+      <label class="chip active" id="breath_yes"><input type="radio" name="breath" value="ja" checked onchange="updateChips()">Puster</label>
+      <label class="chip" id="breath_no"><input type="radio" name="breath" value="nei" onchange="updateChips()">Puster ikke normalt</label>
+    </div>
+
+    <label>Symptomer / tillegg</label>
+    <div class="chips">
+      <label class="chip" id="x_chest"><input type="checkbox" id="hasChest" onchange="updateChips()">Vondt i brystet</label>
+      <label class="chip" id="x_arm"><input type="checkbox" id="hasArmPain" onchange="updateChips()">Vondt i arm</label>
+      <label class="chip" id="x_bleed"><input type="checkbox" id="hasBleeding" onchange="updateChips()">Blør</label>
+      <label class="chip" id="x_head"><input type="checkbox" id="hasHeadHit" onchange="updateChips()">Slått hodet</label>
+      <label class="chip" id="x_weak"><input type="checkbox" id="hasWeak" onchange="updateChips()">Svak / svett</label>
+      <label class="chip" id="x_speech"><input type="checkbox" id="hasSpeech" onchange="updateChips()">Taleproblemer</label>
+    </div>
+
+    <div class="grid g2">
+      <div>
+        <label>Arm</label>
+        <select id="armSide">
+          <option value="venstre">Venstre</option>
+          <option value="høyre">Høyre</option>
+          <option value="begge">Begge</option>
+        </select>
+      </div>
+      <div>
+        <label>Smerteområde ved fall</label>
+        <select id="fallPain">
+          <option value="hofte">Hofte</option>
+          <option value="hode">Hode</option>
+          <option value="arm">Arm</option>
+          <option value="rygg">Rygg</option>
+          <option value="ben">Ben</option>
+          <option value="annet">Annet</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Kommentar</label>
+    <input id="comment" placeholder="F.eks. veldig svimmel / kan ikke stå" />
+  </div>
+
+  <div class="card">
+    <h2>4. Lokasjon</h2>
+    <div class="grid g2">
+      <button class="primary" onclick="getLocation()">Hent GPS-lokasjon</button>
+      <button class="ghost" onclick="useHomeAddress()">Bruk hjemadresse</button>
+    </div>
+    <p id="locStatus" class="small muted">Lokasjon ikke hentet ennå.</p>
+    <p id="locCoords" class="small mono"></p>
+  </div>
+
+  <div class="card">
+    <h2>5. Spansk melding</h2>
+    <textarea id="message"></textarea>
+    <div class="grid" style="margin-top:12px">
+      <button class="ok" onclick="speak()">🔊 Spill av på spansk</button>
+      <a class="btn danger" href="tel:112">📞 Ring 112</a>
+      <a id="smsLink" class="btn ghost" href="#">✉️ SMS til kontaktperson</a>
+      <a id="waLink" class="btn ghost" target="_blank" rel="noopener" href="#">🟢 WhatsApp til kontaktperson</a>
+    </div>
+    <div class="divider"></div>
+    <button class="amber" onclick="generate()">Oppdater melding</button>
+    <p class="small muted">Tips: Åpne filen i Safari eller Chrome på mobilen. Tale og GPS virker ofte dårligere i forhåndsvisning inne i apper.</p>
+  </div>
+
+  <div class="card sticky">
+    <div class="grid g2">
+      <button class="primary" onclick="generate()">Lag melding</button>
+      <a class="btn danger" href="tel:112">Ring 112 nå</a>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentEvent = 'fall';
+let locationSentence = 'Estamos en esta ubicación.';
+let shareLocation = '';
+
+function chooseEvent(ev){
+  currentEvent = ev;
+  const names = {
+    fall:'Fall', besvimelse:'Besvimelse', bryst:'Brystsmerter',
+    pust:'Pustevansker', slag:'Mulig slag', forvirring:'Forvirring'
+  };
+  document.getElementById('currentEventLabel').textContent = 'Valgt: ' + names[ev];
+  generate();
+}
+function updateChips(){
+  const entries = [
+    ['cons_yes', document.querySelector('input[name="cons"][value="ja"]').checked],
+    ['cons_no', document.querySelector('input[name="cons"][value="nei"]').checked],
+    ['breath_yes', document.querySelector('input[name="breath"][value="ja"]').checked],
+    ['breath_no', document.querySelector('input[name="breath"][value="nei"]').checked],
+    ['x_chest', document.getElementById('hasChest').checked],
+    ['x_arm', document.getElementById('hasArmPain').checked],
+    ['x_bleed', document.getElementById('hasBleeding').checked],
+    ['x_head', document.getElementById('hasHeadHit').checked],
+    ['x_weak', document.getElementById('hasWeak').checked],
+    ['x_speech', document.getElementById('hasSpeech').checked],
+  ];
+  entries.forEach(([id,on]) => document.getElementById(id).classList.toggle('active', !!on));
+}
+function g(id){ return document.getElementById(id).value.trim(); }
+
+function personPrefix(){
+  const age = g('age') || '72';
+  return document.getElementById('gender').value === 'kvinne'
+    ? `Mujer de ${age} años.`
+    : `Hombre de ${age} años.`;
+}
+function consText(){
+  return document.querySelector('input[name="cons"]:checked').value === 'ja'
+    ? 'Está consciente.'
+    : 'No está consciente.';
+}
+function breathText(){
+  return document.querySelector('input[name="breath"]:checked').value === 'ja'
+    ? 'Respira.'
+    : 'No respira normalmente.';
+}
+function armPainText(){
+  const side = document.getElementById('armSide').value;
+  if(side === 'venstre') return 'Tiene dolor en el brazo izquierdo.';
+  if(side === 'høyre') return 'Tiene dolor en el brazo derecho.';
+  return 'Tiene dolor en ambos brazos.';
+}
+function eventSentence(){
+  const fallPainMap = {
+    hofte:'Tiene dolor en la cadera.',
+    hode:'Tiene dolor en la cabeza.',
+    arm:'Tiene dolor en el brazo.',
+    rygg:'Tiene dolor en la espalda.',
+    ben:'Tiene dolor en la pierna.',
+    annet:'Tiene dolor.'
+  };
+  const side = document.getElementById('armSide').value;
+  const weakArm = side === 'venstre' ? 'el brazo izquierdo' : side === 'høyre' ? 'el brazo derecho' : 'ambos brazos';
+
+  switch(currentEvent){
+    case 'fall':
+      return ['Se ha caído.', fallPainMap[document.getElementById('fallPain').value] || 'Tiene dolor.'].join(' ');
+    case 'besvimelse':
+      return 'Se ha desmayado.';
+    case 'bryst':
+      return side === 'begge'
+        ? 'Tiene dolor en el pecho que se irradia a ambos brazos.'
+        : side === 'venstre'
+          ? 'Tiene dolor en el pecho que se irradia al brazo izquierdo.'
+          : 'Tiene dolor en el pecho que se irradia al brazo derecho.';
+    case 'pust':
+      return 'Tiene dificultad para respirar.';
+    case 'slag':
+      return `Creemos que puede ser un ictus. Tiene debilidad en ${weakArm}.`;
+    case 'forvirring':
+      return 'Está confundido y no entiende bien lo que ocurre.';
+    default:
+      return 'Necesita ayuda médica.';
+  }
+}
+function extras(){
+  const out = [];
+  if(document.getElementById('hasChest').checked && currentEvent !== 'bryst') out.push('Tiene dolor en el pecho.');
+  if(document.getElementById('hasArmPain').checked && !(currentEvent==='bryst')) out.push(armPainText());
+  if(document.getElementById('hasBleeding').checked) out.push('Está sangrando.');
+  if(document.getElementById('hasHeadHit').checked) out.push('Se ha golpeado la cabeza.');
+  if(document.getElementById('hasWeak').checked) out.push('Está muy débil y sudoroso.');
+  if(document.getElementById('hasSpeech').checked) out.push('Tiene dificultad para hablar.');
+  if(g('medical')) out.push('Antecedentes médicos: ' + g('medical') + '.');
+  if(g('comment')) out.push('Información adicional: ' + g('comment') + '.');
+  return out.join(' ');
+}
+function generate(){
+  const parts = [
+    personPrefix(),
+    eventSentence(),
+    consText(),
+    breathText(),
+    extras(),
+    'Necesitamos ayuda urgente. Llame a una ambulancia.',
+    locationSentence
+  ].filter(Boolean);
+  const msg = parts.join(' ').replace(/\s+/g,' ').trim();
+  document.getElementById('message').value = msg;
+  updateShareLinks(msg);
+}
+function speak(){
+  generate();
+  try{
+    const text = document.getElementById('message').value;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-ES';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }catch(e){
+    alert('Spansk tale virker ikke i denne visningen. Åpne filen i Safari eller Chrome.');
+  }
+}
+function getLocation(){
+  const status = document.getElementById('locStatus');
+  const coords = document.getElementById('locCoords');
+  if(!navigator.geolocation){
+    status.textContent = 'Telefonen støtter ikke geolokasjon her.';
+    return;
+  }
+  status.textContent = 'Henter GPS-lokasjon...';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    const lat = pos.coords.latitude.toFixed(5);
+    const lon = pos.coords.longitude.toFixed(5);
+    status.textContent = 'GPS-lokasjon hentet.';
+    coords.textContent = lat + ', ' + lon;
+    shareLocation = 'https://maps.google.com/?q=' + lat + ',' + lon;
+    locationSentence = 'Nuestra ubicación es latitud ' + lat + ' y longitud ' + lon + '.';
+    generate();
+  }, function(){
+    status.textContent = 'Fikk ikke hentet lokasjon. Sjekk rettigheter i Safari/Chrome.';
+  }, {enableHighAccuracy:true, timeout:7000, maximumAge:0});
+}
+function useHomeAddress(){
+  const addr = g('homeAddress');
+  if(!addr){
+    document.getElementById('locStatus').textContent = 'Ingen hjemadresse lagret ennå.';
+    return;
+  }
+  locationSentence = 'Nuestra dirección es: ' + addr + '.';
+  document.getElementById('locStatus').textContent = 'Bruker hjemadresse.';
+  document.getElementById('locCoords').textContent = addr;
+  generate();
+}
+function updateShareLinks(msg){
+  const phone = g('contactPhone');
+  const text = `Det er en nødsituasjon. Jeg ringer 112 nå.${shareLocation ? ' Lokasjon: ' + shareLocation : ''}\n\nSpansk melding:\n${msg}`;
+  const smsHref = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(text)}` : `sms:?&body=${encodeURIComponent(text)}`;
+  const waHref = phone
+    ? `https://wa.me/${phone.replace(/[^\d]/g,'')}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  document.getElementById('smsLink').href = smsHref;
+  document.getElementById('waLink').href = waHref;
+}
+function saveProfile(){
+  const data = {
+    name:g('name'), contactPhone:g('contactPhone'), age:g('age'), weight:g('weight'),
+    gender:document.getElementById('gender').value, medical:g('medical'), homeAddress:g('homeAddress')
+  };
+  localStorage.setItem('trygg_spania_profile', JSON.stringify(data));
+  alert('Profil lagret på denne telefonen/nettleseren.');
+}
+function loadProfile(showAlert){
+  const raw = localStorage.getItem('trygg_spania_profile');
+  if(!raw){
+    if(showAlert) alert('Fant ingen lagret profil.');
+    return;
+  }
+  const d = JSON.parse(raw);
+  document.getElementById('name').value = d.name || '';
+  document.getElementById('contactPhone').value = d.contactPhone || '';
+  document.getElementById('age').value = d.age || '72';
+  document.getElementById('weight').value = d.weight || '80';
+  document.getElementById('gender').value = d.gender || 'mann';
+  document.getElementById('medical').value = d.medical || '';
+  document.getElementById('homeAddress').value = d.homeAddress || '';
+  if(showAlert) alert('Profil hentet.');
+  generate();
+}
+updateChips();
+loadProfile(false);
+generate();
+</script>
+</body>
+</html>
